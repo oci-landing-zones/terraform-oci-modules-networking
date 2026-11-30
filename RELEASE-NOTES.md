@@ -1,4 +1,4 @@
-# Unreleased - 0.9.2
+# November 30, 2026 Release Notes - 0.9.2
 
 ## Breaking changes
 1. Replace `dynamic_routing_gateways.*.default_drg_route_tables` from [PR 96](https://github.com/oci-landing-zones/terraform-oci-modules-networking/pull/96) with `drg_route_table_id` on each IPSec tunnel or private FastConnect circuit. Keep the same OCID or table key, known during planning; see the updated examples.
