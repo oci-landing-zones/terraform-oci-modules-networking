@@ -70,7 +70,6 @@ locals {
       phase_one_details              = ipsec_tunnel_management_value.phase_one_details
       phase_two_details              = ipsec_tunnel_management_value.phase_two_details
       routing                        = ipsec_tunnel_management_value.routing
-      shared_secret                  = ipsec_tunnel_management_value.shared_secret
       state                          = ipsec_tunnel_management_value.state
       status                         = ipsec_tunnel_management_value.status
       time_created                   = ipsec_tunnel_management_value.time_created
