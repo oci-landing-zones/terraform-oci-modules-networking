@@ -34,7 +34,7 @@ __NOTE 1:__ Please note that the entire configuration is a single complex input 
 
 __NOTE 2:__ This configuration and automation is only covering the provisioning of the OCI resources.
 
-__NOTE 3:__ This configuration sets a value for the variable ``shared_secret`` which requires output variable ``provisioned_networking_resources`` to include ``sensitive = true``. 
+__NOTE 3:__ Set the VPN shared secret in the tunnel configuration. The provisioned networking resources output omits the secret.
 
 ## Diagram of the provisioned networking topology
 
@@ -277,7 +277,6 @@ provisioned_networking_resources = {
         },
       ])
       "routing" = "BGP"
-      "shared_secret" = "test1"
       "state" = "AVAILABLE"
       "status" = "DOWN"
       "time_created" = "2023-08-30 12:03:05.445 +0000 UTC"
@@ -349,7 +348,6 @@ provisioned_networking_resources = {
         },
       ])
       "routing" = "BGP"
-      "shared_secret" = "test2"
       "state" = "AVAILABLE"
       "status" = "DOWN"
       "time_created" = "2023-08-30 12:03:05.43 +0000 UTC"

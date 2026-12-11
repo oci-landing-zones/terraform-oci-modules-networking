@@ -178,7 +178,6 @@ provisioned_networking_resources = {
         "compartment_id" = "ocid1.compartment.oc1...."
         "cross_connect_mappings" = tolist([
           {
-            "bgp_md5auth_key" = ""
             "cross_connect_or_cross_connect_group_id" = ""
             "customer_bgp_peering_ip" = "192.168.3.1/30"
             "customer_bgp_peering_ipv6" = ""

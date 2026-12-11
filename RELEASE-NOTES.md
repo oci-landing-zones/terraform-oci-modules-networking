@@ -1,3 +1,14 @@
+# Unreleased - 0.10.0
+
+## Breaking changes
+
+1. This change applies only to the `provisioned_networking_resources` module output. It omits these credential fields:
+   - `ipsec_tunnels_management[*].shared_secret`
+   - `dns_tsig_keys[*].secret`
+   - `fast_connect_virtual_circuits.fast_connect_virtual_circuits[*].cross_connect_mappings[*].bgp_md5auth_key`
+
+   The resource configuration still accepts all three credentials as inputs. Callers that read these fields from Terraform outputs must obtain the values from their credential source. Terraform state can still contain credential values.
+
 # November 30, 2026 Release Notes - 0.9.2
 
 ## Breaking changes

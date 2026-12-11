@@ -129,25 +129,29 @@ locals {
 
   provisioned_fast_connect_virtual_circuits = {
     for fcvc_key, fcvc_value in oci_core_virtual_circuit.these : fcvc_key => {
-      bandwidth_shape_name   = fcvc_value.bandwidth_shape_name
-      bgp_admin_state        = fcvc_value.bgp_admin_state
-      bgp_ipv6session_state  = fcvc_value.bgp_ipv6session_state
-      bgp_management         = fcvc_value.bgp_management
-      bgp_session_state      = fcvc_value.bgp_session_state
-      compartment_id         = fcvc_value.compartment_id
-      cross_connect_mappings = fcvc_value.cross_connect_mappings
-      customer_asn           = fcvc_value.customer_asn
-      defined_tags           = fcvc_value.defined_tags
-      display_name           = fcvc_value.display_name
-      freeform_tags          = fcvc_value.freeform_tags
-      gateway_id             = fcvc_value.gateway_id
-      drg_key                = local.one_dimension_fast_connect_virtual_circuits[fcvc_key].gateway_key != null ? local.one_dimension_fast_connect_virtual_circuits[fcvc_key].gateway_key : "Not known as not created by this automation"
-      drg_name               = local.one_dimension_fast_connect_virtual_circuits[fcvc_key].gateway_key != null ? local.provisioned_dynamic_gateways[local.one_dimension_fast_connect_virtual_circuits[fcvc_key].gateway_key].display_name : "Not known as not created by this automation"
-      id                     = fcvc_value.id
-      ip_mtu                 = fcvc_value.ip_mtu
-      is_bfd_enabled         = fcvc_value.is_bfd_enabled
-      oracle_bgp_asn         = fcvc_value.oracle_bgp_asn
-      provider_service_id    = fcvc_value.provider_service_id
+      bandwidth_shape_name  = fcvc_value.bandwidth_shape_name
+      bgp_admin_state       = fcvc_value.bgp_admin_state
+      bgp_ipv6session_state = fcvc_value.bgp_ipv6session_state
+      bgp_management        = fcvc_value.bgp_management
+      bgp_session_state     = fcvc_value.bgp_session_state
+      compartment_id        = fcvc_value.compartment_id
+      cross_connect_mappings = fcvc_value.cross_connect_mappings == null ? null : tolist([
+        for mapping in fcvc_value.cross_connect_mappings : {
+          for attribute, value in mapping : attribute => value if attribute != "bgp_md5auth_key"
+        }
+      ])
+      customer_asn        = fcvc_value.customer_asn
+      defined_tags        = fcvc_value.defined_tags
+      display_name        = fcvc_value.display_name
+      freeform_tags       = fcvc_value.freeform_tags
+      gateway_id          = fcvc_value.gateway_id
+      drg_key             = local.one_dimension_fast_connect_virtual_circuits[fcvc_key].gateway_key != null ? local.one_dimension_fast_connect_virtual_circuits[fcvc_key].gateway_key : "Not known as not created by this automation"
+      drg_name            = local.one_dimension_fast_connect_virtual_circuits[fcvc_key].gateway_key != null ? local.provisioned_dynamic_gateways[local.one_dimension_fast_connect_virtual_circuits[fcvc_key].gateway_key].display_name : "Not known as not created by this automation"
+      id                  = fcvc_value.id
+      ip_mtu              = fcvc_value.ip_mtu
+      is_bfd_enabled      = fcvc_value.is_bfd_enabled
+      oracle_bgp_asn      = fcvc_value.oracle_bgp_asn
+      provider_service_id = fcvc_value.provider_service_id
       provider_service_details = {
         for k, v in local.one_dimmension_fast_connect_provider_services : k => v if v.id == fcvc_value.provider_service_id
       }
