@@ -1,4 +1,4 @@
-# Unreleased - 0.10.0
+# December 16, 2026 Release Notes - 0.10.0
 
 ## Breaking changes
 
