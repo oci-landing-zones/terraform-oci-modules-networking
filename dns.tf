@@ -164,7 +164,6 @@ locals {
       ocid           = tsig_value.id
       compartment_id = tsig_value.compartment_id
       name           = tsig_value.name
-      secret         = tsig_value.secret
       algorithm      = tsig_value.algorithm
       defined_tags   = tsig_value.defined_tags
       freeform_tags  = tsig_value.freeform_tags

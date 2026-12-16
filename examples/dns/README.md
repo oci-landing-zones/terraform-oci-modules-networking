@@ -293,7 +293,6 @@ Following is a representations of the DNS resources that are going to be created
               + defined_tags   = null
               + freeform_tags  = null
               + name           = "test1_tsig_key-name"
-              + secret         = "welcome1"
               + tsig_key_key   = "TSIG_KEY1"
               + vcn_key        = "SIMPLE-VCN-KEY"
             }
