@@ -1,3 +1,15 @@
+# December 21, 2026 Release Notes - 0.10.1
+
+## Fixes
+
+1. Updating a VCN in place can now keep its DNS resolver association known during planning. This avoids unnecessary resolver and endpoint replacements when a tag or CIDR changes and the VCN ID stays the same.
+2. The optional `zpr_dependency` input in the Networking and Network Load Balancer modules lets callers wait for ZPR security attributes and policies without delaying unrelated network lookups. Callers with a module-wide dependency on ZPR can pass the ZPR module reference through this input instead.
+3. DRG route distribution statements now resolve `drg_attachment_key` for explicitly managed non-VCN attachments. Previously, using the attachment key for a remote peering connection could send a null attachment ID to OCI and fail during apply. If the key cannot be resolved and no attachment ID is supplied, Terraform reports the statement before submitting it to OCI. [Issue #127](https://github.com/oci-landing-zones/terraform-oci-modules-networking/issues/127)
+
+## Upgrade notes
+
+Review any planned DNS endpoint deletion or replacement against the resolver’s current rules. If a rule still uses the endpoint, [switch forwarding before retiring it](./README.md#replacing-a-dns-forwarding-endpoint).
+
 # December 16, 2026 Release Notes - 0.10.0
 
 ## Breaking changes

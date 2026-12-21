@@ -1425,6 +1425,12 @@ variable "private_ips_dependency" {
   default = null
 }
 
+variable "zpr_dependency" {
+  description = "Dependency on the module that creates Zero Trust Packet Routing (ZPR) security attributes and policies."
+  type        = any
+  default     = null
+}
+
 variable "tenancy_ocid" {
   description = "The tenancy OCID"
   default     = null

@@ -359,7 +359,7 @@ Below are the attributes where a referring key is supported:
 --------------|-------------
 **vcns** | *vcn_id* in *inject_into_existing_vcns*, *attached_resource_key* in VCN *drg_attachments*
 **dynamic_routing_gateways** | *drg_id* in *inject_into_existing_drgs*, *network_entity_id* in *route_tables'* *route_rules*
-**drg_attachments** | *drg_attachment_key*
+**drg_attachments** | *drg_attachment_key* in DRG route distribution statements. An explicit *drg_attachment_id* takes precedence.
 **drg_route_tables** | *drg_route_table_key* in VCN and non-VCN *drg_attachments*; *drg_route_table_id* in IPSec *tunnels_management.tunnel_1/2* and private *fast_connect_virtual_circuits*
 **local_peering_gateways** | *peer_key* in *local_peering_gateways*
 **remote_peering_connections** | *peer_key* in *remote_peering_connections*
@@ -455,3 +455,7 @@ Released under the Universal Permissive License v1.0 as shown at
 
 - <a name="issue-112-security-rule-order"></a> **Network Firewall security rule order ([#112](https://github.com/oci-landing-zones/terraform-oci-modules-networking/issues/112)).** Creating multiple rules in one apply does not guarantee their evaluation order; `before_rule` and `after_rule` targets must already exist.
   **Workaround:** A policy can be modified only when it is not attached to a firewall. Reorder its rules in the OCI Console, or add one new rule per plan/apply cycle while retaining all existing rules in the configuration. For each new rule, set only `before_rule` or `after_rule` to an already deployed rule's `name`; omit both for the first rule. Verify the final order before attaching the policy. Changing these selectors on existing rules is currently ignored ([#111](https://github.com/oci-landing-zones/terraform-oci-modules-networking/issues/111)); use the Console to reorder existing rules.
+
+- <a name="dns-forwarding-at-startup"></a> **DNS forwarding at startup.** New rules may take effect after Terraform finishes. Workloads that rely on DNS forwarding should retry lookups during startup.
+
+- <a name="replacing-a-dns-forwarding-endpoint"></a> **Replacing a DNS forwarding endpoint.** [OCI blocks deletion](https://docs.oracle.com/en-us/iaas/tools/oci-cli/latest/oci_cli_docs/cmdref/dns/resolver-endpoint/delete.html) while a rule uses the endpoint. Allow both endpoints to reach the upstream DNS server. In one apply, add an endpoint with a different key and name and point the rules to it. Once queries consistently use the new endpoint and no rule references the old one, remove the old endpoint in a separate apply.
