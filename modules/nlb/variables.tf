@@ -97,6 +97,12 @@ variable "compartments_dependency" {
   default = null
 }
 
+variable "zpr_dependency" {
+  description = "Dependency on the module that creates Zero Trust Packet Routing (ZPR) security attributes and policies."
+  type        = any
+  default     = null
+}
+
 variable "network_dependency" {
   description = "An object containing the externally managed network resources this module may depend on. Supported resources are 'subnets' and 'network_security_groups', represented as map of objects. Each object, when defined, must have an 'id' attribute of string type set with the subnet OCID or network security group OCID."
   type = object({

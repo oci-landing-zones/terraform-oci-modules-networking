@@ -60,6 +60,22 @@ locals {
     local.ipsec_drg_attachments
   )
 
+  # An empty attachment lookup must not redirect a connection key to another managed attachment.
+  drtd_connection_keys = setunion(
+    keys(local.provisioned_remote_peering_connections),
+    keys(local.provisioned_fast_connect_virtual_circuits),
+    keys(local.provisioned_ipsec_connection_tunnels_management)
+  )
+
+  # Existing external references take precedence over managed attachment keys.
+  drtd_attachment_fallbacks = merge(
+    {
+      for key, attachment in oci_core_drg_attachment_management.these : key => { id = attachment.id }
+      if !contains(local.drtd_connection_keys, key)
+    },
+    var.network_dependency == null ? null : var.network_dependency.drg_attachments
+  )
+
   one_dimension_processed_drg_route_distributions_statements = local.one_dimension_processed_drg_route_distributions != null ? length(local.one_dimension_processed_drg_route_distributions) > 0 ? {
     for flat_drgrdssts in flatten([
       for drgrd_key, drgrd_value in local.one_dimension_processed_drg_route_distributions :
@@ -80,7 +96,12 @@ locals {
             #Optional
             attachment_type    = drgrdsts_value.match_criteria.attachment_type
             drg_attachment_key = drgrdsts_value.match_criteria.drg_attachment_key
-            drg_attachment_id  = drgrdsts_value.match_criteria.match_type == "DRG_ATTACHMENT_ID" ? length(regexall("^ocid1.drgattachment.*$", coalesce(drgrdsts_value.match_criteria.drg_attachment_id, "__void__"))) > 0 ? drgrdsts_value.match_criteria.drg_attachment_id : (contains(keys(local.drtd_attachments), coalesce(drgrdsts_value.match_criteria.drg_attachment_key, "__void__")) ? local.drtd_attachments[drgrdsts_value.match_criteria.drg_attachment_key].id : var.network_dependency != null ? (contains(keys(var.network_dependency["drg_attachments"]), coalesce(drgrdsts_value.match_criteria.drg_attachment_key, "__void__")) ? var.network_dependency["drg_attachments"][drgrdsts_value.match_criteria.drg_attachment_key].id : null) : null) : null
+            drg_attachment_id = drgrdsts_value.match_criteria.match_type == "DRG_ATTACHMENT_ID" ? (
+              can(regex("^ocid1.drgattachment.*$", drgrdsts_value.match_criteria.drg_attachment_id)) ? drgrdsts_value.match_criteria.drg_attachment_id :
+              try(length(drgrdsts_value.match_criteria.drg_attachment_key), 0) == 0 ? null :
+              contains(keys(local.drtd_attachments), drgrdsts_value.match_criteria.drg_attachment_key) ? local.drtd_attachments[drgrdsts_value.match_criteria.drg_attachment_key].id :
+              lookup(local.drtd_attachment_fallbacks, drgrdsts_value.match_criteria.drg_attachment_key, { id = null }).id
+            ) : null
           } : null
           drgrdsts_key = drgrdsts_key
         }
@@ -113,6 +134,14 @@ locals {
 
 resource "oci_core_drg_route_distribution_statement" "these" {
   for_each = local.one_dimension_processed_drg_route_distributions_statements != null ? local.one_dimension_processed_drg_route_distributions_statements : {}
+
+  lifecycle {
+    precondition {
+      condition     = try(each.value.match_criteria.match_type, null) != "DRG_ATTACHMENT_ID" || try(trimspace(each.value.match_criteria.drg_attachment_id), "") != ""
+      error_message = "DRG route distribution statement \"${each.key}\" requires a drg_attachment_id or a drg_attachment_key that resolves to an attachment OCID."
+    }
+  }
+
   #Required
   drg_route_distribution_id = each.value.drg_route_distribution_id
   action                    = each.value.action
