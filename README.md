@@ -355,8 +355,6 @@ A map of objects containing the externally managed network resources this module
 
 For a DRG route distribution statement with `match_type = "DRG_ATTACHMENT_ID"`, use `drg_attachment_id` for an explicit attachment OCID or `drg_attachment_key` for a logical reference. An explicit OCID takes precedence. For keys, the module checks VCN attachments and discovered connection attachments first, then `network_dependency.drg_attachments`, then explicitly managed non-VCN attachments in `drg_attachments`.
 
-Use distinct keys for connections and their attachments. If OCI returns no attachment for a remote peering connection, FastConnect virtual circuit or IPsec tunnel, the module still reserves that connection key. It skips any managed non-VCN attachment with the same key. If no other match exists, Terraform reports an error before sending that statement to OCI. Other changes may already have applied. Verify the key and retry once the attachment is visible, or supply its verified OCID.
-
 Below are the attributes where a referring key is supported:
 
 *network_dependency* attribute | Attribute names in *network_configuration* where the referring key can be utilized
