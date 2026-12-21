@@ -353,15 +353,13 @@ A map of objects containing the externally managed network resources this module
 ```
 **Note**: All collections in *network_dependency* are optional. A collection is needed only when *network_configuration* refers to one of its resources by key. For VCN and explicitly declared non-VCN DRG attachments, *drg_route_table_id* takes precedence when both an ID and *drg_route_table_key* are set. If a DRG route table key exists both in the current configuration and in **drg_route_tables**, the route table created by the current configuration takes precedence. External DRG route table dependencies expose only an OCID, so attachment outputs cannot determine their display name.
 
-For a DRG route distribution statement with `match_type = "DRG_ATTACHMENT_ID"`, use `drg_attachment_id` for an explicit attachment OCID or `drg_attachment_key` for a logical reference. An explicit OCID takes precedence. For keys, the module checks VCN attachments and discovered connection attachments first, then `network_dependency.drg_attachments`, then explicitly managed non-VCN attachments in `drg_attachments`.
-
 Below are the attributes where a referring key is supported:
 
 *network_dependency* attribute | Attribute names in *network_configuration* where the referring key can be utilized
 --------------|-------------
 **vcns** | *vcn_id* in *inject_into_existing_vcns*, *attached_resource_key* in VCN *drg_attachments*
 **dynamic_routing_gateways** | *drg_id* in *inject_into_existing_drgs*, *network_entity_id* in *route_tables'* *route_rules*
-**drg_attachments** | *drg_attachment_key*
+**drg_attachments** | *drg_attachment_key* in DRG route distribution statements. An explicit *drg_attachment_id* takes precedence.
 **drg_route_tables** | *drg_route_table_key* in VCN and non-VCN *drg_attachments*; *drg_route_table_id* in IPSec *tunnels_management.tunnel_1/2* and private *fast_connect_virtual_circuits*
 **local_peering_gateways** | *peer_key* in *local_peering_gateways*
 **remote_peering_connections** | *peer_key* in *remote_peering_connections*
@@ -458,26 +456,6 @@ Released under the Universal Permissive License v1.0 as shown at
 - <a name="issue-112-security-rule-order"></a> **Network Firewall security rule order ([#112](https://github.com/oci-landing-zones/terraform-oci-modules-networking/issues/112)).** Creating multiple rules in one apply does not guarantee their evaluation order; `before_rule` and `after_rule` targets must already exist.
   **Workaround:** A policy can be modified only when it is not attached to a firewall. Reorder its rules in the OCI Console, or add one new rule per plan/apply cycle while retaining all existing rules in the configuration. For each new rule, set only `before_rule` or `after_rule` to an already deployed rule's `name`; omit both for the first rule. Verify the final order before attaching the policy. Changing these selectors on existing rules is currently ignored ([#111](https://github.com/oci-landing-zones/terraform-oci-modules-networking/issues/111)); use the Console to reorder existing rules.
 
-### DNS forwarding at startup
+- <a name="dns-forwarding-at-startup"></a> **DNS forwarding at startup.** New rules may take effect after Terraform finishes. Workloads that rely on DNS forwarding should retry lookups during startup.
 
-A workload deployed in the same apply as a forwarding rule can start before the rule takes effect. Queries can still return `NXDOMAIN` after Terraform finishes and OCI shows the resolver as `ACTIVE`. If the workload needs a forwarded name at startup, retry the lookup with backoff and check for the expected answer.
-
-### Replacing a DNS forwarding endpoint
-
-If Terraform plans to delete or replace an `oci_dns_resolver_endpoint`, check the **current** rules on its resolver. [OCI blocks deletion](https://docs.oracle.com/en-us/iaas/tools/oci-cli/latest/oci_cli_docs/cmdref/dns/resolver-endpoint/delete.html) while a rule uses that endpoint. Terraform can attempt the deletion first even if the plan also changes the rule. Forcing replacement of `oci_dns_resolver` can clear unrelated rules, attached views and tags.
-
-Before switching forwarding, verify that the target subnet's routes and firewall rules allow the new forwarding IP to reach the upstream DNS server. If connectivity changes are needed, apply and verify them first. Keep the routes and firewall rules for both forwarding IPs in place until you retire the original endpoint. Once the new path is ready, move forwarding in two applies of the same stack.
-
-1. **Switch forwarding.** Keep the original endpoint and subnet. Add a `dns_resolver.resolver_endpoints` entry with a new module-wide key, a [distinct name on the resolver](https://docs.oracle.com/en-us/iaas/tools/python/latest/api/dns/models/oci.dns.models.CreateResolverEndpointDetails.html#oci.dns.models.CreateResolverEndpointDetails.name) (case-insensitive) and an available IP in the target subnet. Set each affected rule’s `source_endpoint_name` to the new **map key**. Preserve rule order. Before applying, confirm that the plan creates the new endpoint and updates the resolver in place without deleting or replacing the original endpoint.
-
-   Send repeated, uncached queries from each affected network. Check the answers and which endpoint forwarded each query. During propagation, a query can use the new endpoint and the next one can still use the old endpoint. Compare `data.forwardSourceAddress` in [OCI private DNS query logs](https://docs.oracle.com/en-us/iaas/Content/Logging/Reference/details_for_privatedns.htm) with the new endpoint’s forwarding IP. You can also check the source IP at the upstream DNS server if it distinguishes the two endpoints.
-
-   To roll back, point the rules back to the original map key and apply while both endpoints exist.
-
-2. **Retire the original.** Wait until fresh queries consistently use the new endpoint and no current resolver rule references the old one. Remove the old endpoint’s entry, review a fresh plan and apply. Repeat the DNS checks. If you also plan to remove the old subnet and VCN CIDR, retire them in that order after the endpoint.
-
-To **keep the original name**, use a temporary endpoint in step 1. In separate applies, replace the unreferenced original, switch the rules back and verify forwarding, then remove the temporary endpoint. If the endpoints cannot coexist, schedule a forwarding interruption. Remove the affected rules, replace the endpoint and restore the rules in three separate applies.
-
-If an apply created the new endpoint but failed to delete the old one, confirm that both exist in OCI and Terraform tracks them as current instances under **separate keys**. Keep both entries. Check the current rule and review a fresh plan. If the rule still needs to switch, apply only when the plan changes the rule and leaves both endpoints intact. If the rule already uses the new endpoint, verify forwarding before retiring the old one.
-
-If Terraform marks the old endpoint as `deposed` under the same key, stop and reconcile the state before retrying. Adding another key can schedule a duplicate endpoint and deletion of the old one.
+- <a name="replacing-a-dns-forwarding-endpoint"></a> **Replacing a DNS forwarding endpoint.** [OCI blocks deletion](https://docs.oracle.com/en-us/iaas/tools/oci-cli/latest/oci_cli_docs/cmdref/dns/resolver-endpoint/delete.html) while a rule uses the endpoint. Allow both endpoints to reach the upstream DNS server. In one apply, add an endpoint with a different key and name and point the rules to it. Once queries consistently use the new endpoint and no rule references the old one, remove the old endpoint in a separate apply.
