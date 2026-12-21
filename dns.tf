@@ -257,8 +257,9 @@ locals {
 }
 
 data "oci_core_vcn_dns_resolver_association" "dns_resolvers" {
+  # A direct resource reference defers every lookup when one VCN changes in place.
   for_each   = local.one_dimension_processed_vcns
-  vcn_id     = oci_core_vcn.these[each.key].id
+  vcn_id     = local.provisioned_vcns[each.key].id
   depends_on = [time_sleep.wait_for_dns_resolver]
 }
 

@@ -76,6 +76,8 @@ locals {
 }
 
 resource "oci_psa_private_service_access" "these" {
+  depends_on = [var.zpr_dependency]
+
   for_each = local.processed_private_service_access
 
   compartment_id = each.value.compartment_id != null ? (

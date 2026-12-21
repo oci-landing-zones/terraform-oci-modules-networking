@@ -90,6 +90,8 @@ locals {
 }
 
 module "l7_load_balancers" {
+  depends_on = [var.zpr_dependency]
+
   source = "./modules/l7_load_balancers"
   l7_load_balancers_configuration = {
     dependencies = {

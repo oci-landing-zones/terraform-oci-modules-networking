@@ -109,6 +109,8 @@ locals {
 # ZPR namespaces data source
 #------------------------------
 data "oci_security_attribute_security_attribute_namespaces" "these" {
+  depends_on = [var.zpr_dependency]
+
   count = length([for v in local.one_dimension_processed_vcns : v if try(v.security.zpr_attributes[0].attr_name, null) != null]) > 0 ? 1 : 0
   lifecycle {
     precondition {
@@ -126,6 +128,8 @@ data "oci_security_attribute_security_attribute_namespaces" "these" {
 
 # OCI RESOURCE
 resource "oci_core_vcn" "these" {
+  depends_on = [var.zpr_dependency]
+
   for_each = local.one_dimension_processed_vcns
 
   compartment_id = each.value.compartment_id != null ? (length(regexall("^ocid1.*$", each.value.compartment_id)) > 0 ? each.value.compartment_id : var.compartments_dependency[each.value.compartment_id].id) : null

@@ -3,6 +3,8 @@
 
 # Create NLBs
 resource "oci_network_load_balancer_network_load_balancer" "these" {
+  depends_on = [var.zpr_dependency]
+
   for_each                   = var.nlb_configuration.nlbs
   compartment_id             = each.value.compartment_id != null ? (length(regexall("^ocid1.*$", each.value.compartment_id)) > 0 ? each.value.compartment_id : var.compartments_dependency[each.value.compartment_id].id) : (length(regexall("^ocid1.*$", var.nlb_configuration.default_compartment_id)) > 0 ? var.nlb_configuration.default_compartment_id : var.compartments_dependency[var.nlb_configuration.default_compartment_id].id)
   display_name               = each.value.display_name
