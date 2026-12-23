@@ -139,6 +139,9 @@ locals {
 }
 
 resource "oci_load_balancer_load_balancer" "these" {
+  # Keep instance lookups available during planning when ZPR changes.
+  depends_on = [var.zpr_dependency]
+
   for_each = local.one_dimension_processed_l7_load_balancers != null ? local.one_dimension_processed_l7_load_balancers : {}
   #Required
   compartment_id = each.value.compartment_id != null ? (length(regexall("^ocid1.*$", each.value.compartment_id)) > 0 ? each.value.compartment_id : var.compartments_dependency[each.value.compartment_id].id) : null

@@ -147,6 +147,20 @@ It can also be integrated with other core modules into an orchestrated solution.
   - [Provision a complete VCN and a load balancer](../../examples/standard-vcn-oci-native-l7-lbaas-example)
 
 
+### Backend targets
+
+Set `port` and exactly one target per backend.
+
+- `ip_address` takes a literal IP address.
+- `target_id` takes a running instance's OCID or a key in `instances_dependency`. Terraform must know the key and any OCID used for lookup at plan time.
+
+For `target_id = "APP"`, pass one of these entries in `instances_dependency`.
+
+- `APP = { id = "ocid1.instance.oc1.iad.example" }` looks up the instance's primary private IP.
+- `APP = { private_ip = "10.0.1.10" }` skips the lookup and can target a secondary VNIC. `private_ip` takes precedence over `id` and can be computed during apply.
+
+OCID lookups require read access to the instance, its VNIC attachments and its primary VNIC in the provider region. Terraform stores instance metadata in state.
+
 <a name="howtoexample"></a>
 ### Examples
 
