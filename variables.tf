@@ -1196,7 +1196,8 @@ variable "network_configuration" {
               verify_peer_certificate            = optional(bool),
             }))
             backends = optional(map(object({
-              ip_address = string,
+              ip_address = optional(string),
+              target_id  = optional(string),
               port       = number,
               backup     = optional(bool),
               drain      = optional(bool),
