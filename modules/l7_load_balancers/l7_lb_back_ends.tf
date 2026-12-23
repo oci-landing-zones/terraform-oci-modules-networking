@@ -80,6 +80,9 @@ data "oci_core_instance" "backend" {
 }
 
 resource "oci_load_balancer_backend" "these" {
+  # An existing load balancer may have no changes when a backend is added.
+  depends_on = [var.zpr_dependency]
+
   for_each = local.one_dimension_processed_l7_lb_backends
   #Required
   backendset_name  = each.value.backendset_name
