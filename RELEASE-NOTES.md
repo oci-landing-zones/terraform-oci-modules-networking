@@ -1,3 +1,9 @@
+# Unreleased - 0.11.0
+
+## Enhancements
+
+1. Layer 7 load balancer backends now accept an instance key in `ip_address`. Pass the instance's `private_ip` through the optional `instances_dependency` map. Literal IP addresses take precedence. Existing backend keys and resource addresses stay the same. [Issue #124](https://github.com/oci-landing-zones/terraform-oci-modules-networking/issues/124)
+
 # December 21, 2026 Release Notes - 0.10.1
 
 ## Fixes

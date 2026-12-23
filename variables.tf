@@ -1417,6 +1417,14 @@ variable "network_dependency" {
   default = null
 }
 
+variable "instances_dependency" {
+  description = "A map of instance keys to private IP addresses for Layer 7 load balancer backends."
+  type = map(object({
+    private_ip = optional(string)
+  }))
+  default = null
+}
+
 variable "private_ips_dependency" {
   description = "An object containing the externally managed Private IP resources this module may depend on. All map objects must have the same type and must contain an 'id' attribute of string type set with the Private IP OCID. See External Dependencies section in README.md (https://github.com/oci-landing-zones/terraform-oci-modules-networking#ext-dep) for details."
   type = map(object({

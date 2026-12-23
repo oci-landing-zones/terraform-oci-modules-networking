@@ -238,6 +238,14 @@ variable "compartments_dependency" {
   default = null
 }
 
+variable "instances_dependency" {
+  description = "A map of instance keys to private IP addresses for Layer 7 load balancer backends."
+  type = map(object({
+    private_ip = optional(string)
+  }))
+  default = null
+}
+
 variable "network_dependency" {
   description = "An object containing the externally managed network resources this module may depend on. Supported resources are 'subnets' represented as map of objects. Each object, when defined, must have an 'id' attribute of string type set with the subnet OCID."
   type = object({

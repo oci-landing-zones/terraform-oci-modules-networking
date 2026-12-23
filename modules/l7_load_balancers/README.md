@@ -24,6 +24,8 @@ The separation of code and configuration supports DevOps key concepts for operat
 
 ![OCI L7 Load Balancer Diagram](images/l7_load_balancer_diagram.jpeg)
 
+For a Layer 7 backend, set `ip_address` to a literal IP address or an instance key. For an instance key, pass its private IP in `instances_dependency`, for example `{ APP = { private_ip = "10.0.1.10" } }`. Literal addresses take precedence over matching keys.
+
 ## CIS OCI Foundations Benchmark Modules Collection
 
 This repository is part of a broader collection of repositories containing modules that help customers align their OCI implementations with the CIS OCI Foundations Benchmark recommendations:

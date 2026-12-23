@@ -8,12 +8,19 @@
 # ####################################################################################################### #
 
 locals {
+  l7_backend_instance_ips = {
+    for key, instance in coalesce(var.instances_dependency, {}) : key => instance == null ? null : instance.private_ip
+  }
+
   one_dimension_processed_l7_lb_backends = local.one_dimension_processed_l7_lb_backend_sets != null ? length(local.one_dimension_processed_l7_lb_backend_sets) > 0 ? {
     for flat_backend in flatten([
       for l7lb_bes_key, l7lb_bes_value in local.one_dimension_processed_l7_lb_backend_sets : l7lb_bes_value.backends != null ? length(l7lb_bes_value.backends) > 0 ? [
         for l7lb_be_key, l7lb_be_value in l7lb_bes_value.backends : {
-          backendset_name                = local.provisioned_l7_lbs_backend_sets[l7lb_bes_key].name
-          ip_address                     = l7lb_be_value.ip_address
+          backendset_name = local.provisioned_l7_lbs_backend_sets[l7lb_bes_key].name
+          ip_address = l7lb_be_value.ip_address == null ? null : (
+            can(cidrhost("${l7lb_be_value.ip_address}/32", 0)) ? l7lb_be_value.ip_address :
+            lookup(local.l7_backend_instance_ips, l7lb_be_value.ip_address, null)
+          )
           load_balancer_id               = l7lb_bes_value.l7lb_id
           port                           = l7lb_be_value.port
           backup                         = l7lb_be_value.backup
@@ -67,4 +74,11 @@ resource "oci_load_balancer_backend" "these" {
   drain   = each.value.drain
   offline = each.value.offline
   weight  = each.value.weight
+
+  lifecycle {
+    precondition {
+      condition     = can(cidrhost("${each.value.ip_address}/32", 0))
+      error_message = "For each Layer 7 load balancer backend, set ip_address to a literal IP address or an instances_dependency key with a valid private_ip."
+    }
+  }
 }
