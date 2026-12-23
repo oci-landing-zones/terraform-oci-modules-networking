@@ -114,7 +114,7 @@ resource "oci_load_balancer_backend" "these" {
   lifecycle {
     precondition {
       condition     = can(cidrhost("${local.l7_backend_ips[each.key]}/32", 0))
-      error_message = "Set exactly one Layer 7 backend input. Use ip_address for a literal IP or an instances_dependency key with a valid private_ip. Use target_id for an instance OCID or a key with a private_ip or an instance id."
+      error_message = "Set either ip_address to a literal IP address or target_id to an instance OCID or a key in instances_dependency. For a key, supply a valid private_ip or an instance OCID in the entry's id field."
     }
   }
 }

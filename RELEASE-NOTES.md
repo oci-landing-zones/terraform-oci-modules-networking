@@ -2,7 +2,7 @@
 
 ## Enhancements
 
-1. Layer 7 backends accept an instance OCID or a key in `target_id`. Keys use the `private_ip` in `instances_dependency`. For a literal instance OCID or a key with only an instance `id`, the module reads the running instance's primary private IP. The `ip_address` input supports literal addresses and keys with a supplied `private_ip`. Existing addresses require no migration. Load balancers and backend registrations wait for ZPR while instance lookups can run during planning. [Issue #124](https://github.com/oci-landing-zones/terraform-oci-modules-networking/issues/124)
+1. Layer 7 load balancer backends now accept an instance OCID or a key in `target_id`. The module uses the private IP supplied in `instances_dependency` or reads the running instance's primary private IP from OCI. Existing `ip_address` configurations require no migration. [Issue #124](https://github.com/oci-landing-zones/terraform-oci-modules-networking/issues/124)
 
 # December 21, 2026 Release Notes - 0.10.1
 
