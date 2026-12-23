@@ -38,7 +38,7 @@ locals {
 
   l7_backend_ips = {
     for key, backend in local.one_dimension_processed_l7_lb_backends :
-    key => backend.target_id != null ? data.oci_core_instance.backend[key].private_ip : (
+    key => backend.target_id != null ? try(data.oci_core_instance.backend[key].private_ip, null) : (
       backend.ip_address == null ? null :
       can(cidrhost("${backend.ip_address}/32", 0)) ? backend.ip_address :
       lookup(local.l7_backend_instance_ips, backend.ip_address, null)
@@ -71,17 +71,12 @@ locals {
 data "oci_core_instance" "backend" {
   for_each = {
     for key, backend in local.one_dimension_processed_l7_lb_backends :
-    key => backend if backend.target_id != null
+    key => backend.target_id if backend.target_id == null ? false : (
+      backend.ip_address == null && can(regex("^ocid1[.]instance[.]", backend.target_id))
+    )
   }
 
-  instance_id = each.value.target_id
-
-  lifecycle {
-    precondition {
-      condition     = each.value.ip_address == null && can(regex("^ocid1[.]instance[.]", each.value.target_id))
-      error_message = "Set target_id to an instance OCID and omit ip_address for that Layer 7 backend."
-    }
-  }
+  instance_id = each.value
 }
 
 resource "oci_load_balancer_backend" "these" {
@@ -101,7 +96,7 @@ resource "oci_load_balancer_backend" "these" {
   lifecycle {
     precondition {
       condition     = can(cidrhost("${local.l7_backend_ips[each.key]}/32", 0))
-      error_message = "For each Layer 7 load balancer backend, set ip_address to a literal IP address or an instances_dependency key with a valid private_ip, or set target_id to a running instance OCID with a readable primary private IP."
+      error_message = "Set exactly one Layer 7 backend input. Use ip_address for a literal IP or an instances_dependency key with a valid private_ip. Use target_id for a running instance OCID with a readable primary private IP."
     }
   }
 }

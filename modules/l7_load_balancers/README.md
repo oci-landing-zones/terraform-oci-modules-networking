@@ -28,6 +28,8 @@ Set exactly one of `ip_address` or `target_id` for each Layer 7 backend.
   - Set `ip_address` to a literal IP address or an instance key. For a key such as `APP`, pass `instances_dependency = { APP = { private_ip = "10.0.1.10" } }`. Literal addresses take precedence over matching keys.
   - Set `target_id` to a running instance's OCID known at plan time. The module reads the instance's primary private IP in the provider region. This requires read access to the instance, its VNIC attachments and primary VNIC. Terraform stores the instance data, including metadata, in state. For an instance created in the same apply, use a key with its computed private IP.
 
+If the load balancer uses ZPR security attributes, pass the ZPR module reference through `zpr_dependency`. This orders load balancer creation after ZPR while allowing Terraform to resolve instance IP addresses during planning.
+
 ## CIS OCI Foundations Benchmark Modules Collection
 
 This repository is part of a broader collection of repositories containing modules that help customers align their OCI implementations with the CIS OCI Foundations Benchmark recommendations:
