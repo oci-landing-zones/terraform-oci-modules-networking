@@ -1,3 +1,9 @@
+# Unreleased
+
+## Fixes
+
+1. Since 0.9.1, a VCN DNS resolver could lose existing tags when no tags were configured. The module now leaves defined and freeform tags unmanaged independently when the resolver, category and network defaults all omit that tag type. To clear a tag type explicitly, set its map to `{}` with no inherited values. [Tag inheritance](https://github.com/oci-landing-zones/terraform-oci-modules-networking/issues/97) still gives network defaults precedence over category tags and category tags precedence over resolver tags.
+
 # December 21, 2026 Release Notes - 0.10.1
 
 ## Fixes
