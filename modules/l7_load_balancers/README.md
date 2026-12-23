@@ -25,8 +25,10 @@ The separation of code and configuration supports DevOps key concepts for operat
 ![OCI L7 Load Balancer Diagram](images/l7_load_balancer_diagram.jpeg)
 
 Set exactly one of `ip_address` or `target_id` for each Layer 7 backend.
-  - Set `ip_address` to a literal IP address or an instance key. For a key such as `APP`, pass `instances_dependency = { APP = { private_ip = "10.0.1.10" } }`. Literal addresses take precedence over matching keys.
-  - Set `target_id` to a running instance's OCID known at plan time. The module reads the instance's primary private IP in the provider region. This requires read access to the instance, its VNIC attachments and primary VNIC. Terraform stores the instance data, including metadata, in state. For an instance created in the same apply, use a key with its computed private IP.
+  - Use `target_id` for an instance key such as `APP` or a running instance’s OCID. The key or OCID must be known at plan time.
+  - For a key, pass `instances_dependency = { APP = { private_ip = "10.0.1.10" } }`. A supplied `private_ip` takes precedence over `id` and can be computed during apply. A dotted key such as `APP.INDOOR` selects the address supplied under that exact key.
+  - To look up a key by OCID, supply only `id` with a known instance OCID. For this case and a literal instance OCID, the module reads the primary private IP in the provider region. This requires read access to the instance, its VNIC attachments and primary VNIC. Terraform stores instance metadata in state.
+  - You can also set `ip_address` to a literal IP address or a key with a supplied `private_ip`. Literal IPs take precedence over matching keys. Existing configurations need no migration.
 
 If the load balancer uses ZPR security attributes, pass the ZPR module reference through `zpr_dependency`. This orders load balancer creation after ZPR while allowing Terraform to resolve instance IP addresses during planning.
 

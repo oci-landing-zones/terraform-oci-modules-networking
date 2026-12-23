@@ -240,11 +240,9 @@ variable "compartments_dependency" {
 }
 
 variable "instances_dependency" {
-  description = "A map of instance keys to private IP addresses for Layer 7 load balancer backends."
-  type = map(object({
-    private_ip = optional(string)
-  }))
-  default = null
+  description = "Layer 7 backend keys mapped to private_ip or an instance OCID in id. Omit private_ip to look up id with target_id."
+  type        = map(map(string))
+  default     = null
 }
 
 variable "network_dependency" {

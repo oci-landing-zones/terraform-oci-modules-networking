@@ -8,10 +8,6 @@
 # ####################################################################################################### #
 
 locals {
-  l7_backend_instance_ips = {
-    for key, instance in coalesce(var.instances_dependency, {}) : key => instance == null ? null : instance.private_ip
-  }
-
   one_dimension_processed_l7_lb_backends = local.one_dimension_processed_l7_lb_backend_sets != null ? length(local.one_dimension_processed_l7_lb_backend_sets) > 0 ? {
     for flat_backend in flatten([
       for l7lb_bes_key, l7lb_bes_value in local.one_dimension_processed_l7_lb_backend_sets : l7lb_bes_value.backends != null ? length(l7lb_bes_value.backends) > 0 ? [
@@ -36,9 +32,31 @@ locals {
     ]) : flat_backend.l7lb_be_key => flat_backend
   } : {} : {}
 
+  # Project the two fields separately so pending values leave other addresses known.
+  l7_backend_instance_ips = {
+    for key, instance in coalesce(var.instances_dependency, {}) : key => lookup(instance, "private_ip", null)
+    if instance != null
+  }
+
+  # A supplied private_ip may be unknown until apply. Only look up an ID when the field is absent.
+  l7_backend_instance_ids = {
+    for key, instance in coalesce(var.instances_dependency, {}) : key => lookup(instance, "id", null)
+    if instance == null ? false : !contains(keys(instance), "private_ip")
+  }
+
+  l7_backend_targets = {
+    for key, backend in local.one_dimension_processed_l7_lb_backends :
+    key => startswith(backend.target_id, "ocid1.") ? backend.target_id : lookup(local.l7_backend_instance_ids, backend.target_id, null)
+    if backend.target_id == null ? false : backend.ip_address == null
+  }
+
   l7_backend_ips = {
     for key, backend in local.one_dimension_processed_l7_lb_backends :
-    key => backend.target_id != null ? try(data.oci_core_instance.backend[key].private_ip, null) : (
+    key => backend.target_id != null ? (
+      backend.ip_address != null ? null :
+      local.l7_backend_targets[key] != null ? try(data.oci_core_instance.backend[key].private_ip, null) :
+      lookup(local.l7_backend_instance_ips, backend.target_id, null)
+      ) : (
       backend.ip_address == null ? null :
       can(cidrhost("${backend.ip_address}/32", 0)) ? backend.ip_address :
       lookup(local.l7_backend_instance_ips, backend.ip_address, null)
@@ -70,10 +88,7 @@ locals {
 
 data "oci_core_instance" "backend" {
   for_each = {
-    for key, backend in local.one_dimension_processed_l7_lb_backends :
-    key => backend.target_id if backend.target_id == null ? false : (
-      backend.ip_address == null && can(regex("^ocid1[.]instance[.]", backend.target_id))
-    )
+    for key, id in local.l7_backend_targets : key => id if can(regex("^ocid1[.]instance[.]", id))
   }
 
   instance_id = each.value
@@ -99,7 +114,7 @@ resource "oci_load_balancer_backend" "these" {
   lifecycle {
     precondition {
       condition     = can(cidrhost("${local.l7_backend_ips[each.key]}/32", 0))
-      error_message = "Set exactly one Layer 7 backend input. Use ip_address for a literal IP or an instances_dependency key with a valid private_ip. Use target_id for a running instance OCID with a readable primary private IP."
+      error_message = "Set exactly one Layer 7 backend input. Use ip_address for a literal IP or an instances_dependency key with a valid private_ip. Use target_id for an instance OCID or a key with a private_ip or an instance id."
     }
   }
 }
