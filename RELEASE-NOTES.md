@@ -4,6 +4,10 @@
 
 1. Layer 7 load balancer backends now accept an instance OCID or a key in `target_id`. The module uses the private IP supplied in `instances_dependency` or reads the running instance's primary private IP from OCI. Existing `ip_address` configurations require no migration. [Issue #124](https://github.com/oci-landing-zones/terraform-oci-modules-networking/issues/124)
 
+## Fixes
+
+1. Since 0.9.1, a VCN DNS resolver could lose existing tags when no tags were configured. The module now leaves defined and freeform tags unmanaged independently when the resolver, category and network defaults all omit that tag type. To clear a tag type explicitly, set its map to `{}` with no inherited values. [Tag inheritance](https://github.com/oci-landing-zones/terraform-oci-modules-networking/issues/97) still gives network defaults precedence over category tags and category tags precedence over resolver tags.
+
 # December 21, 2026 Release Notes - 0.10.1
 
 ## Fixes
