@@ -165,7 +165,6 @@ The ```network_configuration``` is a multidimensional complex object:
         - ```public_ips_pools``` defining any number(0, 1 or multiple) of public IP pools.
         - ```public_ips``` defining any number(0, 1 or multiple) of public IPs, including reserved public IPs.
         - ```private_ips``` defining any number(0, 1 or multiple) of reserved private IPs.
-      - For VCNs and subnets, `dns_label` defaults to the ASCII letters and digits in `display_name`. If the result is empty, starts with a digit or exceeds 15 characters, set `dns_label` explicitly. [Subnet labels must be unique within a VCN](https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/dns.htm).
       - All the resources of a ```vcn``` (including the VCN) are created from scratch. To refer to a resource a key is used to refer to the related resource. Here is an example for specifying a security list, attached to a subnet:
   
         ```
