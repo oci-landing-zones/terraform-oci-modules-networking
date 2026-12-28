@@ -8,6 +8,10 @@
 # ####################################################################################################### #
 
 locals {
+  dns_label_pattern = "^[A-Za-z][A-Za-z0-9]{0,14}$"
+  dns_label_strip   = "/[^A-Za-z0-9]/"
+  dns_label_rule    = "Set dns_label explicitly using 1 to 15 ASCII letters or digits, starting with a letter. Labels derived from display_name are no longer truncated."
+
   network_terminology = {
     TCP      = "6"
     ICMP     = "1"

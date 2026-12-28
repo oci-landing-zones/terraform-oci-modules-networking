@@ -1,3 +1,11 @@
+# Unreleased - 0.11.0
+
+## Breaking changes
+
+VCN and subnet DNS labels derived from `display_name` now retain all ASCII letters and digits. Earlier versions stopped at 14 characters, which could give several subnets the same label. Terraform rejects invalid labels, including empty labels, labels longer than 15 characters, labels starting with a digit and explicit labels with whitespace. OCI checks subnet label uniqueness within each VCN. [Issue #128](https://github.com/oci-landing-zones/terraform-oci-modules-networking/issues/128)
+
+**Before upgrading**, set `dns_label` explicitly to the current OCI value for any VCN or subnet that relied on truncation, including names with exactly 15 alphanumeric characters. Remove whitespace from explicit labels. Changing an existing label forces replacement. Check the plan for replacements before applying.
+
 # December 21, 2026 Release Notes - 0.10.1
 
 ## Fixes

@@ -34,7 +34,7 @@ locals {
             }
           )[subnet_value.dhcp_options_key].id : oci_core_vcn.these[vcn_key].default_dhcp_options_id
           display_name               = subnet_value.display_name
-          dns_label                  = subnet_value.dns_label != null ? trimspace(subnet_value.dns_label) : substr(replace(subnet_value.display_name, "/[^\\w]/", ""), 0, 14)
+          dns_label                  = subnet_value.dns_label
           freeform_tags              = merge(subnet_value.freeform_tags, vcn_value.category_freeform_tags, vcn_value.default_freeform_tags)
           category_freeform_tags     = vcn_value.category_freeform_tags
           default_freeform_tags      = vcn_value.default_freeform_tags
@@ -103,7 +103,7 @@ locals {
             }
           )[subnet_value.dhcp_options_key].id : vcn_value.default_dhcp_options_id
           display_name               = subnet_value.display_name
-          dns_label                  = subnet_value.dns_label != null ? trimspace(subnet_value.dns_label) : substr(replace(subnet_value.display_name, "/[^\\w]/", ""), 0, 14)
+          dns_label                  = subnet_value.dns_label
           freeform_tags              = merge(subnet_value.freeform_tags, vcn_value.category_freeform_tags, vcn_value.default_freeform_tags)
           category_freeform_tags     = vcn_value.category_freeform_tags
           default_freeform_tags      = vcn_value.default_freeform_tags
@@ -194,8 +194,14 @@ locals {
     ]) : flat_subnet.subnet_key => flat_subnet
   } : null
 
-  //merging new VCNs defined subnets with existing VCNs defined subnets into a single map
-  merged_one_dimension_processed_subnets = merge(local.one_dimension_processed_subnets, local.one_dimension_processed_injected_subnets)
+  merged_one_dimension_processed_subnets = {
+    for key, subnet in merge(local.one_dimension_processed_subnets, local.one_dimension_processed_injected_subnets) :
+    key => merge(subnet, {
+      dns_label = subnet.dns_label != null ? subnet.dns_label : replace(
+        subnet.display_name == null ? "" : subnet.display_name, local.dns_label_strip, ""
+      )
+    })
+  }
 
   aux_provisioned_subnets = {
     for subnet_key, subnet_value in oci_core_subnet.these : subnet_key => {
@@ -346,4 +352,11 @@ resource "oci_core_subnet" "these" {
   prohibit_internet_ingress  = each.value.prohibit_internet_ingress
   prohibit_public_ip_on_vnic = each.value.prohibit_public_ip_on_vnic
   security_list_ids          = each.value.security_list_ids
+
+  lifecycle {
+    precondition {
+      condition     = can(regex(local.dns_label_pattern, each.value.dns_label))
+      error_message = "Subnet ${each.key} has invalid dns_label ${jsonencode(each.value.dns_label)} (length ${length(each.value.dns_label)}). ${local.dns_label_rule}"
+    }
+  }
 }
