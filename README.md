@@ -137,6 +137,7 @@ The ```network_configuration``` is a multidimensional complex object:
               - ```CIDR_BLOCK```
               - ```SERVICE_CIDR_BLOCK``` - only for SGW
       - ```dhcp_options```, 
+      - ```dns_label``` (optional for VCNs and subnets) defaults to the ASCII letters and digits in ```display_name```. Set it explicitly if the result is empty, starts with a digit or exceeds 15 characters. [Subnet labels must be unique within a VCN](https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/dns.htm).
       - ```subnets```, 
       - ```network_security_groups```,
       - ```security```

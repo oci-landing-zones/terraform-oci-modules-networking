@@ -35,7 +35,7 @@ variable "network_configuration" {
         is_ipv6enabled                   = optional(bool),
         is_oracle_gua_allocation_enabled = optional(bool),
         cidr_blocks                      = optional(list(string)),
-        dns_label                        = optional(string), # Defaults to the ASCII letters and digits in display_name. Must start with a letter and contain at most 15 characters.
+        dns_label                        = optional(string), # 1-15 ASCII letters or digits, starting with a letter.
         block_nat_traffic                = optional(bool),
         defined_tags                     = optional(map(string)),
         freeform_tags                    = optional(map(string)),
@@ -181,7 +181,7 @@ variable "network_configuration" {
           defined_tags               = optional(map(string)),
           dhcp_options_key           = optional(string),
           display_name               = optional(string),
-          dns_label                  = optional(string), # Defaults to the ASCII letters and digits in display_name. Must start with a letter, contain at most 15 characters and be unique within the VCN.
+          dns_label                  = optional(string), # 1-15 ASCII letters or digits, starting with a letter.
           freeform_tags              = optional(map(string)),
           ipv6cidr_block             = optional(string),
           ipv6cidr_blocks            = optional(list(string)),
@@ -533,7 +533,7 @@ variable "network_configuration" {
           dhcp_options_id            = optional(string),
           dhcp_options_key           = optional(string),
           display_name               = optional(string),
-          dns_label                  = optional(string), # Defaults to the ASCII letters and digits in display_name. Must start with a letter, contain at most 15 characters and be unique within the VCN.
+          dns_label                  = optional(string), # 1-15 ASCII letters or digits, starting with a letter.
           freeform_tags              = optional(map(string)),
           ipv6cidr_block             = optional(string),
           ipv6cidr_blocks            = optional(list(string)),
