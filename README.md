@@ -165,6 +165,7 @@ The ```network_configuration``` is a multidimensional complex object:
         - ```public_ips_pools``` defining any number(0, 1 or multiple) of public IP pools.
         - ```public_ips``` defining any number(0, 1 or multiple) of public IPs, including reserved public IPs.
         - ```private_ips``` defining any number(0, 1 or multiple) of reserved private IPs.
+      - For VCNs and subnets, `dns_label` defaults to the ASCII letters and digits in `display_name`. If the result is empty, starts with a digit or exceeds 15 characters, set `dns_label` explicitly. [Subnet labels must be unique within a VCN](https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/dns.htm).
       - All the resources of a ```vcn``` (including the VCN) are created from scratch. To refer to a resource a key is used to refer to the related resource. Here is an example for specifying a security list, attached to a subnet:
   
         ```
@@ -282,10 +283,6 @@ The ```network_configuration``` is a multidimensional complex object:
         - ```listeners``` represents an optional attribute that allows the definition of zero, one or multiple listeners that will be associated with the current load balancer. All the OCI ```listeners``` attributes are covered: ```default_backend_set_key```, ```name```, ```port```, ```protocol```, ```connection_configuration```, ```hostname_keys```, ```path_route_set_key```, ```routing_policy_key```, ```rule_set_keys``` and ```ssl_configuration```. Please refer to the OCI LBaaS documentation that is covering all the upper mentioned resource attributes.
 
 The `provisioned_networking_resources` output provides resource metadata. It omits VPN shared secrets, DNS TSIG secrets, and FastConnect BGP authentication keys. Configure those credentials in the corresponding resource inputs.
-
-### VCN and subnet DNS labels
-
-A `dns_label` must start with a letter and contain 1 to 15 ASCII letters or digits. If omitted, the module keeps all ASCII letters and digits from `display_name` without truncation. [OCI requires unique subnet labels within each VCN](https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/dns.htm).
 
 ### <a name="ext-dep">External Dependencies</a>
 An optional feature, external dependencies are resources managed elsewhere that resources managed by this module depends on. The following dependencies are supported:
