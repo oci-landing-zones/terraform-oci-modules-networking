@@ -1196,7 +1196,8 @@ variable "network_configuration" {
               verify_peer_certificate            = optional(bool),
             }))
             backends = optional(map(object({
-              ip_address = string,
+              ip_address = optional(string),
+              target_id  = optional(string),
               port       = number,
               backup     = optional(bool),
               drain      = optional(bool),
@@ -1415,6 +1416,12 @@ variable "network_dependency" {
     })))
   })
   default = null
+}
+
+variable "instances_dependency" {
+  description = "Layer 7 backend keys mapped to private_ip or an instance OCID in id. Omit private_ip to look up id with target_id."
+  type        = map(map(string))
+  default     = null
 }
 
 variable "private_ips_dependency" {

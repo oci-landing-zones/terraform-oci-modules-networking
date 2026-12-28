@@ -113,7 +113,8 @@ variable "l7_load_balancers_configuration" {
           verify_peer_certificate            = optional(bool),
         }))
         backends = optional(map(object({
-          ip_address = string,
+          ip_address = optional(string),
+          target_id  = optional(string),
           port       = number,
           backup     = optional(bool),
           drain      = optional(bool),
@@ -238,6 +239,12 @@ variable "compartments_dependency" {
   default = null
 }
 
+variable "instances_dependency" {
+  description = "Layer 7 backend keys mapped to private_ip or an instance OCID in id. Omit private_ip to look up id with target_id."
+  type        = map(map(string))
+  default     = null
+}
+
 variable "network_dependency" {
   description = "An object containing the externally managed network resources this module may depend on. Supported resources are 'subnets' represented as map of objects. Each object, when defined, must have an 'id' attribute of string type set with the subnet OCID."
   type = object({
@@ -246,4 +253,10 @@ variable "network_dependency" {
     })))
   })
   default = null
+}
+
+variable "zpr_dependency" {
+  description = "Dependency on the module that creates Zero Trust Packet Routing (ZPR) security attributes and policies."
+  type        = any
+  default     = null
 }
