@@ -25,7 +25,7 @@ locals {
           default_defined_tags             = var.network_configuration.default_defined_tags
           category_defined_tags            = network_configuration_category_value.category_defined_tags
           display_name                     = vcn_value.display_name
-          dns_label                        = vcn_value.dns_label != null ? trimspace(vcn_value.dns_label) : substr(replace(vcn_value.display_name, "/[^\\w]/", ""), 0, 14)
+          dns_label                        = vcn_value.dns_label != null ? vcn_value.dns_label : replace(vcn_value.display_name == null ? "" : vcn_value.display_name, local.dns_label_strip, "")
           freeform_tags                    = merge(vcn_value.freeform_tags, network_configuration_category_value.category_freeform_tags, var.network_configuration.default_freeform_tags)
           default_freeform_tags            = var.network_configuration.default_freeform_tags
           category_freeform_tags           = network_configuration_category_value.category_freeform_tags
@@ -161,6 +161,11 @@ resource "oci_core_vcn" "these" {
   ]...)
 
   lifecycle {
+    precondition {
+      condition     = can(regex(local.dns_label_pattern, each.value.dns_label))
+      error_message = "VCN ${each.key} has invalid dns_label ${jsonencode(each.value.dns_label)} (length ${length(each.value.dns_label)}). ${local.dns_label_rule}"
+    }
+
     ## VALIDATION ZPR attributes - check for duplicates
     precondition {
       condition     = try(each.value.security.zpr_attributes, null) != null ? length(toset([for a in each.value.security.zpr_attributes : "${a.namespace}.${a.attr_name}"])) == length([for a in each.value.security.zpr_attributes : "${a.namespace}.${a.attr_name}"]) : true

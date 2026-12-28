@@ -283,6 +283,10 @@ The ```network_configuration``` is a multidimensional complex object:
 
 The `provisioned_networking_resources` output provides resource metadata. It omits VPN shared secrets, DNS TSIG secrets, and FastConnect BGP authentication keys. Configure those credentials in the corresponding resource inputs.
 
+### VCN and subnet DNS labels
+
+A `dns_label` must start with a letter and contain 1 to 15 ASCII letters or digits. If omitted, the module keeps all ASCII letters and digits from `display_name` without truncation. [OCI requires unique subnet labels within each VCN](https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/dns.htm).
+
 ### <a name="ext-dep">External Dependencies</a>
 An optional feature, external dependencies are resources managed elsewhere that resources managed by this module depends on. The following dependencies are supported:
 
